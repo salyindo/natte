@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaCotisation — Inscription</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'violet-marque': '#3d2a85',
+          'violet-clair': '#ede9fb'
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6 font-sans">
+
+<div class="w-[360px] bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm p-6">
+
+  <h1 class="text-lg font-semibold mb-5">Inscription</h1>
+
+  <form onsubmit="sInscrire(event)" class="space-y-4">
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Nom et prénom</label>
+      <input id="nomPrenomInscription" type="text" required placeholder="Entrez votre nom et prénom"
+             class="w-full h-10 rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-marque"/>
+    </div>
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Numéro</label>
+      <input id="numeroInscription" type="tel" required placeholder="Entrez votre numéro"
+             class="w-full h-10 rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-marque"/>
+    </div>
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Email</label>
+      <input id="emailInscription" type="email" required placeholder="Entrez votre email"
+             class="w-full h-10 rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-marque"/>
+    </div>
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Mot de passe</label>
+      <input id="motDePasseInscription" type="password" required placeholder="Entrez votre mot de passe"
+             class="w-full h-10 rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-marque"/>
+    </div>
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Confirmation</label>
+      <input id="confirmationInscription" type="password" required placeholder="Confirmez votre mot de passe"
+             class="w-full h-10 rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-marque"/>
+    </div>
+    <button type="submit" class="w-full h-11 rounded-lg bg-violet-marque text-white text-sm font-medium">
+      S'inscrire
+    </button>
+  </form>
+
+  <p class="text-center text-xs text-gray-500 mt-4">
+    Vous avez un compte ?
+    <a href="connexion.html" class="text-violet-marque font-medium">Se connecter</a>
+  </p>
+
+</div>
+
+<script>
+  function sInscrire(evenement) {
+    evenement.preventDefault();
+    const motDePasse = document.getElementById('motDePasseInscription').value;
+    const confirmation = document.getElementById('confirmationInscription').value;
+    if (motDePasse !== confirmation) {
+      alert('Les mots de passe ne correspondent pas.');
+      return;
+    }
+    window.location.href = 'connexion.html';
+  }
+</script>
+
+</body>
+</html>

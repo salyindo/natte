@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaCotisation — Tableau de bord</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          violetMarque: '#3d2a85',
+          violetClair: '#ede9fb',
+          vertPaye: '#22c55e',
+          rougeRetard: '#ef4444'
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6 font-sans">
+
+<div class="w-[360px] bg-white rounded-2xl border border-gray-200">
+
+  <div class="p-5 pb-3">
+    <h1 class="text-xl font-semibold text-violetMarque">Tableau de bord</h1>
+  </div>
+
+  <!-- Les 4 chiffres clés -->
+  <div class="grid grid-cols-2 gap-3 px-5 pb-3">
+    <div class="border border-gray-200 rounded-xl p-3 text-center">
+      <p class="text-lg font-semibold">70 000fr</p>
+      <p class="text-xs text-gray-500">Total</p>
+    </div>
+    <div class="border border-gray-200 rounded-xl p-3 text-center">
+      <p class="text-lg font-semibold">50</p>
+      <p class="text-xs text-gray-500">Apprenants</p>
+    </div>
+    <div class="border border-gray-200 rounded-xl p-3 text-center">
+      <p class="text-lg font-semibold">50</p>
+      <p class="text-xs text-gray-500">À jour</p>
+    </div>
+    <div class="border border-gray-200 rounded-xl p-3 text-center">
+      <p class="text-lg font-semibold text-rougeRetard">3</p>
+      <p class="text-xs text-gray-500">Retards</p>
+    </div>
+  </div>
+
+  <!-- La liste des apprenants de la semaine -->
+  <div class="px-5 pb-2">
+    <p class="text-sm font-medium">Semaine 20</p>
+  </div>
+
+  <div class="border-t border-gray-100">
+
+    <div class="flex items-center justify-between px-5 py-2.5 border-b border-gray-100">
+      <span class="text-sm text-gray-800">Saly Faye</span>
+      <span class="flex gap-1">
+        <span class="w-2.5 h-2.5 rounded-full bg-vertPaye"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-vertPaye"></span>
+      </span>
+    </div>
+
+    <div class="flex items-center justify-between px-5 py-2.5 border-b border-gray-100">
+      <span class="text-sm text-gray-800">Mamy Cisse</span>
+      <span class="flex gap-1">
+        <span class="w-2.5 h-2.5 rounded-full bg-rougeRetard"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-vertPaye"></span>
+      </span>
+    </div>
+
+    <div class="flex items-center justify-between px-5 py-2.5 border-b border-gray-100">
+      <span class="text-sm text-gray-800">Marc Dip</span>
+      <span class="flex gap-1">
+        <span class="w-2.5 h-2.5 rounded-full bg-rougeRetard"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-rougeRetard"></span>
+      </span>
+    </div>
+
+    <div class="flex items-center justify-between px-5 py-2.5 border-b border-gray-100">
+      <span class="text-sm text-gray-800">Ndiasse Mbow</span>
+      <span class="flex gap-1">
+        <span class="w-2.5 h-2.5 rounded-full bg-vertPaye"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-vertPaye"></span>
+      </span>
+    </div>
+
+  </div>
+
+  <div class="px-5 py-4">
+    <a href="paiement.html"
+       class="block text-center w-full h-11 leading-[44px] rounded-lg border border-gray-300 text-sm font-medium">
+      + Enregistrer un paiement
+    </a>
+  </div>
+
+  <!-- Menu du bas, toujours les 3 mêmes liens -->
+  <nav class="flex border-t border-gray-100 py-2">
+    <a href="tableau-bord.html" class="flex-1 flex justify-center text-violetMarque">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+    </a>
+    <a href="apprenants.html" class="flex-1 flex justify-center text-gray-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m5-6.13a4 4 0 100 8 4 4 0 000-8z"/></svg>
+    </a>
+    <a href="nouvelle-campagne.html" class="flex-1 flex justify-center text-gray-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7H4a1 1 0 00-1 1v10a2 2 0 002 2h14a2 2 0 002-2V8a1 1 0 00-1-1zM16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+    </a>
+  </nav>
+
+</div>
+
+</body>
+</html>

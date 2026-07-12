@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaCotisation — Connexion</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // On crée nos propres couleurs, avec des noms en français
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          violetMarque: '#3d2a85',
+          violetClair: '#ede9fb'
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6 font-sans">
+
+<div class="w-[360px] bg-white rounded-2xl border border-gray-200 p-6">
+
+  <div class="text-center mb-6">
+    <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gray-900 flex items-center justify-center">
+      <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8M12 3a9 9 0 100 18 9 9 0 000-18z"/>
+      </svg>
+    </div>
+    <h1 class="text-xl font-semibold text-violetMarque">MaCotisation</h1>
+    <p class="text-xs text-gray-500 mt-1">Gestion de classe simplifiée</p>
+  </div>
+
+  <form onsubmit="seConnecter(event)" class="space-y-4">
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Email</label>
+      <input type="email" required placeholder="Entrez votre email"
+             class="w-full h-10 rounded-lg border border-gray-300 px-3 text-sm"/>
+    </div>
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Mot de passe</label>
+      <input type="password" required placeholder="Entrez votre mot de passe"
+             class="w-full h-10 rounded-lg border border-gray-300 px-3 text-sm"/>
+    </div>
+    <button type="submit" class="w-full h-11 rounded-lg bg-violetMarque text-white text-sm font-medium">
+      Se connecter
+    </button>
+  </form>
+
+</div>
+
+<script>
+  // Fonction simple : on empêche le rechargement de la page,
+  // puis on redirige vers le tableau de bord
+  function seConnecter(evenement) {
+    evenement.preventDefault();
+    window.location.href = "tableau-bord.html";
+  }
+</script>
+
+</body>
+</html>

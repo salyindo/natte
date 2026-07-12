@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaCotisation</title>
+<style>
+/* =========================================================
+   MaCotisation — HTML/CSS pur, un seul fichier, sans JavaScript
+   La navigation entre écrans utilise des boutons radio cachés,
+   les fenêtres modales utilisent des cases à cocher cachées.
+========================================================= */
+
+* { box-sizing: border-box; }
+
+:root {
+  --gray-50:#f9fafb; --gray-100:#f3f4f6; --gray-200:#e5e7eb; --gray-300:#d1d5db;
+  --gray-400:#9ca3af; --gray-500:#6b7280; --gray-600:#4b5563; --gray-700:#374151;
+  --gray-800:#1f2937; --gray-900:#111827;
+
+  --blue-50:#eff6ff; --blue-100:#dbeafe; --blue-600:#2563eb; --blue-700:#1d4ed8; --blue-800:#1e40af;
+  --emerald-50:#ecfdf5; --emerald-100:#d1fae5; --emerald-500:#10b981; --emerald-600:#059669; --emerald-700:#047857;
+  --amber-50:#fffbeb; --amber-100:#fef3c7; --amber-500:#f59e0b; --amber-700:#b45309;
+  --red-50:#fef2f2; --red-100:#fee2e2; --red-500:#ef4444; --red-600:#dc2626;
+
+  --radius-md:0.75rem; --radius-lg:1rem; --radius-xl:1.5rem;
+}
+
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+html, body { margin:0; padding:0; background:var(--gray-50); color:var(--gray-900); overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+
+a { text-decoration:none; color:inherit; }
+label { cursor:pointer; }
+input, select, textarea { font-family:inherit; }
+img, svg { max-width:100%; }
+
+.icon { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; vertical-align:middle; }
+.icon-lg { width:22px; height:22px; }
+.icon-xl { width:28px; height:28px; }
+
+/* ---------- Ecran plein / centré (connexion, inscription...) ---------- */
+.ecran-centre { min-height:100vh; background:var(--gray-50); flex-direction:column; justify-content:center; padding:40px 24px; }
+.conteneur-etroit { max-width:384px; margin:0 auto; width:100%; }
+
+.logo-bloc { display:flex; flex-direction:column; align-items:center; margin-bottom:32px; }
+.logo-carre { width:64px; height:64px; border-radius:var(--radius-lg); background:var(--blue-700); display:flex; align-items:center; justify-content:center; margin-bottom:12px; color:white; }
+.logo-titre { font-weight:800; font-size:24px; color:var(--gray-900); margin:0; }
+.logo-soustitre { font-size:14px; color:var(--gray-500); margin:4px 0 0; }
+
+/* ---------- Carte ---------- */
+.carte { background:white; border-radius:var(--radius-xl); border:1px solid var(--gray-100); box-shadow:0 1px 2px rgba(0,0,0,0.04); padding:16px; }
+
+/* ---------- Etiquette ---------- */
+.etiquette { font-size:11px; font-weight:600; padding:4px 8px; border-radius:999px; display:inline-block; white-space:nowrap; }
+.etiquette-vert  { background:var(--emerald-50); color:var(--emerald-700); }
+.etiquette-orange{ background:var(--amber-50);  color:var(--amber-700); }
+.etiquette-rouge { background:var(--red-50);     color:var(--red-600); }
+.etiquette-bleu  { background:var(--blue-50);    color:var(--blue-700); }
+.etiquette-gris  { background:var(--gray-100);   color:var(--gray-600); }
+
+/* ---------- Point de statut ---------- */
+.point { width:10px; height:10px; border-radius:999px; display:inline-block; background:var(--gray-200); }
+.point-paye   { background:var(--emerald-500); }
+.point-retard { background:var(--amber-500); }
+.point-impaye { background:var(--red-500); }
+
+/* ---------- Boutons ---------- */
+.bouton-principal { width:100%; background:var(--blue-700); color:white; font-weight:600; padding:12px; border:none; border-radius:var(--radius-lg); font-size:14px; text-align:center; display:block; }
+.bouton-principal:hover { background:var(--blue-800); }
+
+.bouton-secondaire { width:100%; background:white; color:var(--gray-700); font-weight:600; padding:12px; border:1px solid var(--gray-200); border-radius:var(--radius-lg); font-size:14px; text-align:center; display:block; }
+
+.bouton-role { display:block; padding:10px 0; border-radius:var(--radius-lg); font-size:11px; font-weight:600; text-align:center; border:1px solid var(--gray-200); color:var(--gray-500); background:white; }
+.bouton-role.actif { background:var(--blue-700); color:white; border-color:var(--blue-700); }
+
+.bouton-type { display:block; width:100%; padding:10px 0; border-radius:var(--radius-lg); font-size:14px; font-weight:600; text-align:center; border:1px solid var(--gray-200); color:var(--gray-600); background:white; }
+.bouton-type.actif { background:var(--blue-700); color:white; border-color:var(--blue-700); }
+
+.bouton-icone { width:40px; height:40px; flex-shrink:0; border-radius:999px; background:var(--gray-50); border:1px solid var(--gray-100); display:flex; align-items:center; justify-content:center; color:var(--gray-500); }
+.bouton-icone.rouge { color:var(--red-500); border-color:transparent; }
+
+.grille-actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.bouton-action { display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 0; border-radius:var(--radius-lg); font-size:14px; font-weight:600; }
+.bouton-action.plein { background:var(--blue-700); color:white; border:none; }
+.bouton-action.contour { background:white; color:var(--gray-700); border:1px solid var(--gray-200); }
+
+/* ---------- Champs ---------- */
+.champ { display:block; margin-bottom:16px; }
+.champ-label { font-size:12px; font-weight:600; color:var(--gray-500); display:block; margin-bottom:6px; }
+.champ-boite { display:flex; align-items:center; gap:8px; border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:10px 12px; background:var(--gray-50); }
+.champ-boite input, .champ-boite select { background:transparent; border:none; outline:none; font-size:16px; width:100%; color:var(--gray-900); min-width:0; }
+.champ-boite .icon { color:var(--gray-400); }
+
+textarea.champ-texte { width:100%; border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:12px; font-size:16px; background:var(--gray-50); outline:none; margin-bottom:16px; resize:vertical; }
+
+.lien-bleu { color:var(--blue-700); font-weight:600; font-size:12px; background:none; border:none; padding:0; }
+
+/* ---------- Barre du haut / menu du bas ---------- */
+.barre-haut { position:sticky; top:0; z-index:20; background:white; border-bottom:1px solid var(--gray-100); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; }
+.barre-haut-titre { display:flex; align-items:center; gap:8px; }
+.barre-haut-titre h1 { font-weight:800; color:var(--gray-900); font-size:18px; margin:0; }
+.barre-haut-soustitre { font-size:12px; color:var(--gray-500); margin:0; }
+
+.menu-bas { position:sticky; bottom:0; background:white; border-top:1px solid var(--gray-100); padding:8px; display:flex; align-items:center; justify-content:space-around; }
+.menu-bas-item { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 12px; color:var(--gray-400); }
+.menu-bas-item span { font-size:10px; font-weight:600; }
+.menu-bas-item.actif { color:var(--blue-700); }
+
+/* ---------- Structure app ---------- */
+.app { min-height:100vh; background:var(--gray-50); flex-direction:column; max-width:448px; margin:0 auto; }
+.app-contenu { flex:1; padding:16px; display:flex; flex-direction:column; gap:16px; padding-bottom:24px; }
+
+.grille-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.stat-label { font-size:11px; color:var(--gray-500); text-transform:uppercase; font-weight:500; margin:0; }
+.stat-valeur { font-weight:800; font-size:18px; color:var(--gray-900); margin:4px 0 0; }
+
+/* ---------- Graphique en barres (statique) ---------- */
+.graphique { display:flex; align-items:flex-end; gap:10px; height:140px; padding-top:8px; }
+.graphique-barre-bloc { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:6px; }
+.graphique-barre { width:100%; background:var(--blue-600); border-radius:6px 6px 0 0; }
+.graphique-label { font-size:10px; color:var(--gray-400); }
+
+/* ---------- Tableau de suivi ---------- */
+.tableau-scroll { overflow-x:auto; }
+table.suivi { width:100%; font-size:12px; border-collapse:collapse; min-width:420px; }
+table.suivi th { text-align:center; font-weight:600; color:var(--gray-400); padding:8px 4px; border-bottom:1px solid var(--gray-100); }
+table.suivi th:first-child { text-align:left; }
+table.suivi td { text-align:center; padding:8px 4px; border-bottom:1px solid var(--gray-50); }
+table.suivi td:first-child { text-align:left; font-weight:500; color:var(--gray-800); white-space:nowrap; }
+table.suivi tr:last-child td { border-bottom:none; }
+
+.legende { display:flex; align-items:center; gap:10px; font-size:10px; color:var(--gray-500); }
+.legende span { display:flex; align-items:center; gap:4px; }
+
+/* ---------- Listes ---------- */
+.ligne-flex { display:flex; align-items:center; gap:12px; }
+.ligne-flex + .ligne-flex { border-top:1px solid var(--gray-50); padding-top:8px; margin-top:8px; }
+.flex-1 { flex:1; min-width:0; }
+.txt-nom { font-weight:600; font-size:14px; color:var(--gray-900); margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.txt-detail { font-size:12px; color:var(--gray-500); margin:2px 0 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.txt-detail-petit { font-size:11px; color:var(--gray-400); margin:2px 0 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.txt-montant { font-weight:600; color:var(--gray-900); white-space:nowrap; flex-shrink:0; }
+
+.entete-carte { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.titre-carte { font-weight:700; color:var(--gray-900); font-size:14px; margin:0; }
+
+.liste-espacee > * + * { margin-top:8px; }
+
+.alerte-retard { display:flex; align-items:center; gap:12px; background:var(--amber-50); border-radius:var(--radius-lg); padding:10px 12px; }
+.bouton-relancer { display:flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:var(--blue-700); background:white; border:1px solid var(--blue-100); padding:6px 10px; border-radius:8px; white-space:nowrap; }
+
+.barre-progression { width:100%; height:8px; background:var(--gray-100); border-radius:999px; overflow:hidden; }
+.barre-progression-remplie { height:100%; background:var(--blue-600); border-radius:999px; }
+
+.grille-semaines { display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; }
+.case-semaine { aspect-ratio:1/1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; background:var(--gray-50); color:var(--gray-300); }
+.case-semaine.paye   { background:var(--emerald-100); color:var(--emerald-700); }
+.case-semaine.retard { background:var(--amber-100);  color:var(--amber-700); }
+.case-semaine.impaye { background:var(--red-100);    color:var(--red-600); }
+
+.banniere-info { display:flex; align-items:center; gap:8px; background:var(--blue-50); color:var(--blue-700); font-size:12px; font-weight:600; border-radius:var(--radius-lg); padding:10px 12px; }
+
+/* ---------- Fenêtres modales (cases à cocher cachées, sans JavaScript) ---------- */
+.superposition-modale { display:none; position:fixed; inset:0; z-index:50; background:rgba(17,24,39,0.4); align-items:center; justify-content:center; padding:16px; }
+.fenetre-modale { background:white; width:100%; max-width:420px; border-radius:var(--radius-xl); max-height:88vh; overflow-y:auto; }
+.modale-entete { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--gray-100); }
+.modale-entete h3 { font-weight:700; color:var(--gray-900); margin:0; font-size:15px; }
+.modale-fermer { width:32px; height:32px; border-radius:999px; background:var(--gray-50); display:flex; align-items:center; justify-content:center; color:var(--gray-600); border:none; }
+.modale-corps { padding:20px; }
+.confirmation-centre { text-align:center; padding:8px 0; }
+.confirmation-icone { width:48px; height:48px; border-radius:999px; background:var(--emerald-50); color:var(--emerald-600); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; }
+
+/* ---------- Utilitaires ---------- */
+.centre-texte { text-align:center; }
+.txt-petit { font-size:12px; color:var(--gray-500); }
+.mt-4 { margin-top:16px; }
+.mt-3 { margin-top:12px; }
+
+/* =========================================================
+   MOTEUR DE NAVIGATION — CSS pur
+   Un seul groupe de boutons radio (name="page") détermine
+   quel écran est affiché. Les cases à cocher indépendantes
+   gèrent l'ouverture/fermeture des fenêtres modales.
+========================================================= */
+
+/* Les contrôles de navigation sont invisibles */
+.controle-page, .controle-modale { position:absolute; opacity:0; pointer-events:none; width:0; height:0; }
+
+/* Par défaut, tous les écrans sont masqués */
+.ecran { display:none; }
+
+/* Seul l'écran correspondant au bouton radio coché est affiché */
+#page-connexion:checked ~ .ecran-connexion,
+#page-inscription:checked ~ .ecran-inscription,
+#page-mdp-oublie:checked ~ .ecran-mdp-oublie,
+#page-mdp-envoye:checked ~ .ecran-mdp-envoye { display:flex; }
+
+#page-gerant-dashboard:checked ~ .ecran-gerant-dashboard,
+#page-gerant-apprenants:checked ~ .ecran-gerant-apprenants,
+#page-gerant-paiements:checked ~ .ecran-gerant-paiements,
+#page-gerant-campagnes:checked ~ .ecran-gerant-campagnes,
+#page-gerant-relances:checked ~ .ecran-gerant-relances,
+#page-apprenant-accueil:checked ~ .ecran-apprenant-accueil,
+#page-apprenant-historique:checked ~ .ecran-apprenant-historique,
+#page-apprenant-profil:checked ~ .ecran-apprenant-profil,
+#page-coach:checked ~ .ecran-coach { display:flex; }
+
+/* Les fenêtres modales s'affichent quand leur case à cocher est activée */
+#modal-ajouter:checked ~ .superposition-modale,
+#modal-importer:checked ~ .superposition-modale,
+#modal-modifier-saly:checked ~ .superposition-modale,
+#modal-modifier-mamy:checked ~ .superposition-modale,
+#modal-modifier-marc:checked ~ .superposition-modale,
+#modal-modifier-ndiasse:checked ~ .superposition-modale,
+#modal-modifier-seynab:checked ~ .superposition-modale,
+#modal-modifier-papa:checked ~ .superposition-modale,
+#modal-modifier-awa:checked ~ .superposition-modale,
+#modal-modifier-ibrahima:checked ~ .superposition-modale,
+#modal-confirmation-paiement:checked ~ .superposition-modale { display:flex; }
+
+/* =========================================================
+   RESPONSIVE — approche Mobile First
+   Base = smartphone (< 640px). Les media queries ci-dessous
+   étendent progressivement la mise en page pour les tablettes
+   (>= 640px) puis les ordinateurs (>= 1024px / >= 1280px).
+========================================================= */
+
+/* ---------- Base fluide (s'applique à toutes les tailles) ---------- */
+.app-contenu { padding: clamp(14px, 4vw, 24px); gap: clamp(12px, 2.5vw, 20px); }
+.ecran-centre { padding: clamp(24px, 8vw, 48px) clamp(16px, 5vw, 32px); }
+.carte { padding: clamp(14px, 3vw, 20px); }
+.logo-titre { font-size: clamp(20px, 5vw, 26px); }
+.barre-haut-titre h1 { font-size: clamp(16px, 4vw, 19px); }
+.stat-valeur { font-size: clamp(16px, 4vw, 20px); }
+
+/* Grilles de statistiques : 2 colonnes sur mobile, s'adaptent au fil de l'espace disponible */
+.grille-2 { grid-template-columns: repeat(2, 1fr); }
+
+/* Bordure tactile minimale pour tous les éléments cliquables */
+.bouton-principal, .bouton-secondaire, .bouton-action, .bouton-type,
+.bouton-role, .lien-bleu, .menu-bas-item, .bouton-relancer { min-height: 40px; display:flex; align-items:center; justify-content:center; }
+.lien-bleu { display:inline-flex; min-height:auto; }
+.bouton-type { min-height:44px; }
+
+/* Modales en "feuille du bas" sur mobile : plus naturel au pouce que la fenêtre centrée */
+.superposition-modale { align-items:flex-end; padding:0; }
+.fenetre-modale { max-width:100%; border-radius: var(--radius-xl) var(--radius-xl) 0 0; max-height:90vh; }
+
+/* Semaines : sur très petits écrans, 5 colonnes au lieu de 8 pour rester lisible */
+@media (max-width: 359px) {
+  .grille-semaines { grid-template-columns: repeat(5, 1fr); }
+  .grille-actions { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   >= 480px — grands smartphones
+========================================================= */
+@media (min-width: 480px) {
+  .conteneur-etroit { max-width: 420px; }
+}
+
+/* =========================================================
+   >= 640px — tablettes en portrait / grands mobiles
+========================================================= */
+@media (min-width: 640px) {
+  .app { max-width: 640px; }
+  .ecran-centre { align-items:center; }
+  .conteneur-etroit { max-width: 440px; }
+
+  /* Modales redeviennent des boîtes de dialogue centrées */
+  .superposition-modale { align-items:center; padding:16px; }
+  .fenetre-modale { max-width: 460px; border-radius: var(--radius-xl); }
+
+  /* Cartes de statistiques : occupent l'espace disponible sans rester figées à 2 colonnes */
+  .grille-2 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+  /* Listes d'apprenants et de relances : passage en grille de cartes */
+  .ecran-gerant-apprenants .liste-espacee,
+  .ecran-gerant-relances .carte:first-child .liste-espacee,
+  .ecran-gerant-campagnes .liste-espacee {
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:12px;
+  }
+  .ecran-gerant-apprenants .liste-espacee > *,
+  .ecran-gerant-relances .carte:first-child .liste-espacee > *,
+  .ecran-gerant-campagnes .liste-espacee > * { margin-top:0; }
+
+  table.suivi { font-size:13px; }
+  .grille-actions { gap:14px; }
+}
+
+/* =========================================================
+   >= 768px — tablettes en paysage
+========================================================= */
+@media (min-width: 768px) {
+  .app { max-width: 760px; }
+  .app-contenu { padding: 24px clamp(20px, 4vw, 32px); }
+  table.suivi { min-width: 100%; }
+}
+
+/* =========================================================
+   >= 1024px — ordinateurs : la navigation basse devient
+   une barre latérale fixe, le contenu s'organise en grille
+========================================================= */
+@media (min-width: 1024px) {
+  .app {
+    display:grid;
+    grid-template-columns: 232px 1fr;
+    grid-template-rows: auto 1fr;
+    max-width: 1120px;
+    min-height:100vh;
+    box-shadow: 0 0 0 1px var(--gray-100);
+  }
+  .barre-haut { grid-column: 2; grid-row: 1; padding: 16px clamp(24px, 3vw, 40px); }
+  .app-contenu {
+    grid-column: 2; grid-row: 2;
+    max-width: 900px; width:100%; margin:0 auto;
+    padding: 28px clamp(24px, 3vw, 40px) 40px;
+  }
+
+  /* La barre du bas devient une barre latérale verticale et sticky */
+  .menu-bas {
+    grid-column: 1; grid-row: 1 / 3;
+    position:sticky; top:0; height:100vh;
+    flex-direction:column; align-items:stretch; justify-content:flex-start;
+    gap:4px; padding: 20px 14px;
+    border-top:none; border-right:1px solid var(--gray-100);
+  }
+  .menu-bas-item {
+    flex-direction:row; justify-content:flex-start; align-items:center;
+    gap:10px; padding:10px 14px; border-radius: var(--radius-md);
+  }
+  .menu-bas-item span { font-size:13px; }
+  .menu-bas-item.actif { background: var(--blue-50); }
+  .menu-bas-item:hover { background: var(--gray-50); }
+
+  /* L'écran Coach n'a pas de barre latérale : il occupe toute la largeur */
+  .ecran-coach { grid-template-columns: 1fr; }
+  .ecran-coach .barre-haut,
+  .ecran-coach .app-contenu { grid-column: 1; }
+  .ecran-coach .app-contenu { max-width: 720px; }
+
+  /* Cartes de statistiques : jusqu'à 4 par ligne */
+  .grille-2 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:16px; }
+
+  .ecran-gerant-apprenants .liste-espacee,
+  .ecran-gerant-relances .carte:first-child .liste-espacee,
+  .ecran-gerant-campagnes .liste-espacee {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  .carte { padding:22px; }
+  table.suivi { font-size:14px; }
+  table.suivi th, table.suivi td { padding:10px 8px; }
+
+  /* Écrans de connexion / inscription : carte plus large, mieux centrée */
+  .conteneur-etroit { max-width: 460px; }
+  .ecran-centre { padding: 48px 32px; }
+}
+
+/* =========================================================
+   >= 1280px — grands écrans : on évite les lignes trop
+   longues et on laisse respirer la mise en page
+========================================================= */
+@media (min-width: 1280px) {
+  .app { max-width: 1240px; }
+  .app-contenu { max-width: 980px; }
+  .grille-2 { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ---------- Confort d'utilisation au clavier ---------- */
+a:focus-visible, label:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, button:focus-visible {
+  outline: 2px solid var(--blue-600); outline-offset: 2px;
+}
+</style>
+</head>
+<body>
+
+<!-- ============ CONTROLES DE NAVIGATION (cachés) ============ -->
+<input class="controle-page" type="radio" name="page" id="page-connexion" checked>
+<input class="controle-page" type="radio" name="page" id="page-inscription">
+<input class="controle-page" type="radio" name="page" id="page-mdp-oublie">
+<input class="controle-page" type="radio" name="page" id="page-mdp-envoye">
+<input class="controle-page" type="radio" name="page" id="page-gerant-dashboard">
+<input class="controle-page" type="radio" name="page" id="page-gerant-apprenants">
+<input class="controle-page" type="radio" name="page" id="page-gerant-paiements">
+<input class="controle-page" type="radio" name="page" id="page-gerant-campagnes">
+<input class="controle-page" type="radio" name="page" id="page-gerant-relances">
+<input class="controle-page" type="radio" name="page" id="page-apprenant-accueil">
+<input class="controle-page" type="radio" name="page" id="page-apprenant-historique">
+<input class="controle-page" type="radio" name="page" id="page-apprenant-profil">
+<input class="controle-page" type="radio" name="page" id="page-coach">
+
+<!-- ============ ECRAN : CONNEXION ============ -->
+<div class="ecran ecran-connexion ecran-centre">
+  <div class="conteneur-etroit">
+    <div class="logo-bloc">
+      <div class="logo-carre">
+        <svg class="icon icon-xl" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="16" cy="13" r="1"/></svg>
+      </div>
+      <h1 class="logo-titre">MaCotisation</h1>
+      <p class="logo-soustitre">Gestion de classe simplifiée</p>
+    </div>
+
+    <div class="carte">
+      <p class="champ-label">Connexion en tant que</p>
+      <div class="grille-2" style="grid-template-columns:1fr 1fr 1fr; margin-bottom:20px;">
+        <label for="page-gerant-dashboard" class="bouton-role actif">Gérant</label>
+        <label for="page-apprenant-accueil" class="bouton-role">Apprenant</label>
+        <label for="page-coach" class="bouton-role">Coach</label>
+      </div>
+
+      <label class="champ">
+        <span class="champ-label">Email</span>
+        <span class="champ-boite">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2 6 12 13 22 6"/></svg>
+          <input type="email" placeholder="Entrez votre email" value="demo@macotisation.sn">
+        </span>
+      </label>
+
+      <label class="champ">
+        <span class="champ-label">Mot de passe</span>
+        <span class="champ-boite">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" placeholder="Entrez votre mot de passe" value="demo1234">
+        </span>
+      </label>
+
+      <label for="page-mdp-oublie" class="lien-bleu" style="display:block; margin-bottom:20px;">Mot de passe oublié ?</label>
+
+      <label for="page-gerant-dashboard" class="bouton-principal">Se connecter</label>
+
+      <p class="txt-petit centre-texte mt-4">
+        Pas encore de compte ?
+        <label for="page-inscription" class="lien-bleu">Créer un compte</label>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ECRAN : INSCRIPTION ============ -->
+<div class="ecran ecran-inscription ecran-centre">
+  <div class="conteneur-etroit">
+    <div class="carte">
+      <h2 style="font-weight:700; color:var(--gray-900); margin:0 0 16px;">Créer un compte apprenant</h2>
+
+      <label class="champ">
+        <span class="champ-label">Nom complet</span>
+        <span class="champ-boite">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" placeholder="Prénom et nom">
+        </span>
+      </label>
+
+      <label class="champ">
+        <span class="champ-label">Téléphone</span>
+        <span class="champ-boite">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.11 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <input type="tel" placeholder="77 000 00 00">
+        </span>
+      </label>
+
+      <label class="champ">
+        <span class="champ-label">Email</span>
+        <span class="champ-boite">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2 6 12 13 22 6"/></svg>
+          <input type="email" placeholder="Entrez votre email">
+        </span>
+      </label>
+
+      <label class="champ">
+        <span class="champ-label">Mot de passe</span>
+        <span class="champ-boite">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" placeholder="Créer un mot de passe">
+        </span>
+      </label>
+
+      <label for="page-connexion" class="bouton-principal">Créer mon compte</label>
+
+      <p class="txt-petit centre-texte mt-4">
+        Déjà inscrit ?
+        <label for="page-connexion" class="lien-bleu">Se connecter</label>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ECRAN : MOT DE PASSE OUBLIE ============ -->
+<div class="ecran ecran-mdp-oublie ecran-centre">
+  <div class="conteneur-etroit">
+    <div class="carte">
+      <h2 style="font-weight:700; color:var(--gray-900); margin:0 0 4px;">Mot de passe oublié</h2>
+      <p class="txt-petit" style="margin:0 0 16px;">Indiquez votre email pour recevoir un lien.</p>
+
+      <label class="champ">
+        <span class="champ-label">Email</span>
+        <span class="champ-boite">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2 6 12 13 22 6"/></svg>
+          <input type="email" placeholder="Entrez votre email">
+        </span>
+      </label>
+
+      <label for="page-mdp-envoye" class="bouton-principal">Envoyer le lien</label>
+
+      <label for="page-connexion" class="txt-petit centre-texte mt-4" style="display:flex; align-items:center; justify-content:center; gap:4px; font-weight:600;">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Retour
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ECRAN : EMAIL ENVOYE (confirmation) ============ -->
+<div class="ecran ecran-mdp-envoye ecran-centre">
+  <div class="conteneur-etroit">
+    <div class="carte">
+      <div class="confirmation-centre">
+        <div class="confirmation-icone">
+          <svg class="icon-lg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2 style="font-weight:700; color:var(--gray-900); margin:0 0 4px;">Email envoyé</h2>
+        <p class="txt-petit" style="margin:0 0 20px;">Vérifiez votre boîte mail pour réinitialiser votre mot de passe.</p>
+        <label for="page-connexion" class="bouton-secondaire">Retour à la connexion</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ECRAN : TABLEAU DE BORD GERANT ============ -->
+<div class="ecran ecran-gerant-dashboard app">
+  <div class="barre-haut">
+    <div>
+      <div class="barre-haut-titre"><h1>Tableau de bord</h1><span class="etiquette etiquette-bleu">Gérant</span></div>
+      <p class="barre-haut-soustitre">Espace Gérant</p>
+    </div>
+    <label for="page-connexion" class="bouton-icone">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </label>
+  </div>
+
+  <div class="app-contenu">
+    <div class="grille-2">
+      <div class="carte"><p class="stat-label">Trésorerie</p><p class="stat-valeur">45 000 FCFA</p></div>
+      <div class="carte"><p class="stat-label">Apprenants</p><p class="stat-valeur">8</p></div>
+      <div class="carte"><p class="stat-label">Retards</p><p class="stat-valeur">4</p></div>
+      <div class="carte"><p class="stat-label">Semaine actuelle</p><p class="stat-valeur">S14 / 20</p></div>
+    </div>
+
+    <div class="carte">
+      <h3 class="titre-carte" style="margin-bottom:8px;">Recettes des 6 dernières semaines</h3>
+      <div class="graphique">
+        <div class="graphique-barre-bloc"><div class="graphique-barre" style="height:100%;"></div><span class="graphique-label">S9</span></div>
+        <div class="graphique-barre-bloc"><div class="graphique-barre" style="height:83%;"></div><span class="graphique-label">S10</span></div>
+        <div class="graphique-barre-bloc"><div class="graphique-barre" style="height:83%;"></div><span class="graphique-label">S11</span></div>
+        <div class="graphique-barre-bloc"><div class="graphique-barre" style="height:83%;"></div><span class="graphique-label">S12</span></div>
+        <div class="graphique-barre-bloc"><div class="graphique-barre" style="height:67%;"></div><span class="graphique-label">S13</span></div>
+        <div class="graphique-barre-bloc"><div class="graphique-barre" style="height:50%;"></div><span class="graphique-label">S14</span></div>
+      </div>
+    </div>
+
+    <div class="carte">
+      <div class="entete-carte">
+        <h3 class="titre-carte">Suivi des paiements</h3>
+        <div class="legende">
+          <span><i class="point point-paye"></i> Payé</span>
+          <span><i class="point point-retard"></i> Retard</span>
+          <span><i class="point point-impaye"></i> Impayé</span>
+        </div>
+      </div>
+      <div class="tableau-scroll">
+        <table class="suivi">
+          <thead><tr><th>Apprenant</th><th>S9</th><th>S10</th><th>S11</th><th>S12</th><th>S13</th><th>S14</th></tr></thead>
+          <tbody>
+            <tr><td>Saly Faye</td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td></tr>
+            <tr><td>Mamy Cisse</td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-retard"></i></td></tr>
+            <tr><td>Marc Dip</td><td><i class="point point-retard"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td></tr>
+            <tr><td>Ndiasse Mbaye</td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td></tr>
+            <tr><td>Seynab Mbaye</td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-retard"></i></td><td><i class="point point-impaye"></i></td></tr>
+            <tr><td>Papa Diouf</td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td><td><i class="point point-paye"></i></td></tr>
+            <tr><td>Awa Ndoye</td><td><i class="point point-paye"></i></td><td><i class="point point-retard"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td></tr>
+            <tr><td>Ibrahima Sarr</td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td><td><i class="point point-impaye"></i></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <label for="page-gerant-paiements" class="bouton-principal">+ Enregistrer un paiement</label>
+  </div>
+
+  <div class="menu-bas">
+    <label for="page-gerant-dashboard" class="menu-bas-item actif"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 9 12 2 21 9"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Accueil</span></label>
+    <label for="page-gerant-apprenants" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Apprenants</span></label>
+    <label for="page-gerant-paiements" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="16" cy="13" r="1"/></svg><span>Paiements</span></label>
+    <label for="page-gerant-campagnes" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><polyline points="9 12 11 14 15 10"/></svg><span>Campagnes</span></label>
+    <label for="page-gerant-relances" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Relances</span></label>
+  </div>
+</div>
+
+<!-- ============ ECRAN : GESTION DES APPRENANTS ============ -->
+<div class="ecran ecran-gerant-apprenants app">
+  <div class="barre-haut">
+    <div>
+      <div class="barre-haut-titre"><h1>Apprenants</h1><span class="etiquette etiquette-bleu">Gérant</span></div>
+      <p class="barre-haut-soustitre">Espace Gérant</p>
+    </div>
+    <label for="page-connexion" class="bouton-icone">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </label>
+  </div>
+
+  <div class="app-contenu">
+    <div class="champ-boite">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Rechercher un apprenant">
+    </div>
+
+    <!-- Cases à cocher des modales de cet écran -->
+    <input class="controle-modale" type="checkbox" id="modal-ajouter">
+    <input class="controle-modale" type="checkbox" id="modal-importer">
+    <input class="controle-modale" type="checkbox" id="modal-modifier-saly">
+    <input class="controle-modale" type="checkbox" id="modal-modifier-mamy">
+    <input class="controle-modale" type="checkbox" id="modal-modifier-marc">
+    <input class="controle-modale" type="checkbox" id="modal-modifier-ndiasse">
+    <input class="controle-modale" type="checkbox" id="modal-modifier-seynab">
+    <input class="controle-modale" type="checkbox" id="modal-modifier-papa">
+    <input class="controle-modale" type="checkbox" id="modal-modifier-awa">
+    <input class="controle-modale" type="checkbox" id="modal-modifier-ibrahima">
+
+    <div class="grille-actions">
+      <label for="modal-ajouter" class="bouton-action plein">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Ajouter
+      </label>
+      <label for="modal-importer" class="bouton-action contour">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importer CSV
+      </label>
+    </div>
+
+    <div class="liste-espacee">
+      <div class="carte"><div class="ligne-flex">
+        <div class="flex-1"><p class="txt-nom">Saly Faye</p><p class="txt-detail">775000000</p></div>
+        <span class="etiquette etiquette-vert">À jour</span>
+        <label for="modal-modifier-saly" class="bouton-icone"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></label>
+        <span class="bouton-icone rouge"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+      </div></div>
+
+      <div class="carte"><div class="ligne-flex">
+        <div class="flex-1"><p class="txt-nom">Mamy Cisse</p><p class="txt-detail">775111111</p></div>
+        <span class="etiquette etiquette-vert">À jour</span>
+        <label for="modal-modifier-mamy" class="bouton-icone"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></label>
+        <span class="bouton-icone rouge"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+      </div></div>
+
+      <div class="carte"><div class="ligne-flex">
+        <div class="flex-1"><p class="txt-nom">Marc Dip</p><p class="txt-detail">775222222</p></div>
+        <span class="etiquette etiquette-rouge">Retard</span>
+        <label for="modal-modifier-marc" class="bouton-icone"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></label>
+        <span class="bouton-icone rouge"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+      </div></div>
+
+      <div class="carte"><div class="ligne-flex">
+        <div class="flex-1"><p class="txt-nom">Ndiasse Mbaye</p><p class="txt-detail">775333333</p></div>
+        <span class="etiquette etiquette-vert">À jour</span>
+        <label for="modal-modifier-ndiasse" class="bouton-icone"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></label>
+        <span class="bouton-icone rouge"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+      </div></div>
+
+      <div class="carte"><div class="ligne-flex">
+        <div class="flex-1"><p class="txt-nom">Seynab Mbaye</p><p class="txt-detail">775444444</p></div>
+        <span class="etiquette etiquette-rouge">Retard</span>
+        <label for="modal-modifier-seynab" class="bouton-icone"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></label>
+        <span class="bouton-icone rouge"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+      </div></div>
+
+      <div class="carte"><div class="ligne-flex">
+        <div class="flex-1"><p class="txt-nom">Papa Diouf</p><p class="txt-detail">775555555</p></div>
+        <span class="etiquette etiquette-vert">À jour</span>
+        <label for="modal-modifier-papa" class="bouton-icone"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></label>
+        <span class="bouton-icone rouge"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+      </div></div>
+
+      <div class="carte"><div class="ligne-flex">
+        <div class="flex-1"><p class="txt-nom">Awa Ndoye</p><p class="txt-detail">775666666</p></div>
+        <span class="etiquette etiquette-rouge">Retard</span>
+        <label for="modal-modifier-awa" class="bouton-icone"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></label>
+        <span class="bouton-icone rouge"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+      </div></div>
+
+      <div class="carte"><div class="ligne-flex">
+        <div class="flex-1"><p class="txt-nom">Ibrahima Sarr</p><p class="txt-detail">775777777</p></div>
+        <span class="etiquette etiquette-rouge">Retard</span>
+        <label for="modal-modifier-ibrahima" class="bouton-icone"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></label>
+        <span class="bouton-icone rouge"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+      </div></div>
+    </div>
+
+    <!-- Modale : Ajouter -->
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Ajouter un apprenant</h3><label for="modal-ajouter" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input type="text"></span></label>
+          <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.11 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><input type="tel"></span></label>
+          <label for="modal-ajouter" class="bouton-principal">Enregistrer</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modale : Importer CSV -->
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Importer Excel / CSV</h3><label for="modal-importer" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <p class="txt-petit" style="margin-bottom:12px;">Une ligne par apprenant, au format : nom,téléphone</p>
+          <textarea class="champ-texte" rows="6" placeholder="Awa Ndoye,771234567&#10;Cheikh Ba,772345678"></textarea>
+          <label for="modal-importer" class="bouton-principal">Importer</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modales : Modifier (une par apprenant) -->
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Modifier l'apprenant</h3><label for="modal-modifier-saly" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><input type="text" value="Saly Faye"></span></label>
+          <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><input type="tel" value="775000000"></span></label>
+          <label for="modal-modifier-saly" class="bouton-principal">Enregistrer</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Modifier l'apprenant</h3><label for="modal-modifier-mamy" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><input type="text" value="Mamy Cisse"></span></label>
+          <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><input type="tel" value="775111111"></span></label>
+          <label for="modal-modifier-mamy" class="bouton-principal">Enregistrer</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Modifier l'apprenant</h3><label for="modal-modifier-marc" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><input type="text" value="Marc Dip"></span></label>
+          <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><input type="tel" value="775222222"></span></label>
+          <label for="modal-modifier-marc" class="bouton-principal">Enregistrer</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Modifier l'apprenant</h3><label for="modal-modifier-ndiasse" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><input type="text" value="Ndiasse Mbaye"></span></label>
+          <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><input type="tel" value="775333333"></span></label>
+          <label for="modal-modifier-ndiasse" class="bouton-principal">Enregistrer</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Modifier l'apprenant</h3><label for="modal-modifier-seynab" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><input type="text" value="Seynab Mbaye"></span></label>
+          <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><input type="tel" value="775444444"></span></label>
+          <label for="modal-modifier-seynab" class="bouton-principal">Enregistrer</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Modifier l'apprenant</h3><label for="modal-modifier-papa" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><input type="text" value="Papa Diouf"></span></label>
+          <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><input type="tel" value="775555555"></span></label>
+          <label for="modal-modifier-papa" class="bouton-principal">Enregistrer</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Modifier l'apprenant</h3><label for="modal-modifier-awa" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><input type="text" value="Awa Ndoye"></span></label>
+          <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><input type="tel" value="775666666"></span></label>
+          <label for="modal-modifier-awa" class="bouton-principal">Enregistrer</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Modifier l'apprenant</h3><label for="modal-modifier-ibrahima" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><input type="text" value="Ibrahima Sarr"></span></label>
+          <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><input type="tel" value="775777777"></span></label>
+          <label for="modal-modifier-ibrahima" class="bouton-principal">Enregistrer</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-bas">
+    <label for="page-gerant-dashboard" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 9 12 2 21 9"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Accueil</span></label>
+    <label for="page-gerant-apprenants" class="menu-bas-item actif"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Apprenants</span></label>
+    <label for="page-gerant-paiements" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="16" cy="13" r="1"/></svg><span>Paiements</span></label>
+    <label for="page-gerant-campagnes" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><polyline points="9 12 11 14 15 10"/></svg><span>Campagnes</span></label>
+    <label for="page-gerant-relances" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Relances</span></label>
+  </div>
+</div>
+
+<!-- ============ ECRAN : PAIEMENTS ============ -->
+<div class="ecran ecran-gerant-paiements app">
+  <div class="barre-haut">
+    <div>
+      <div class="barre-haut-titre"><h1>Paiements</h1><span class="etiquette etiquette-bleu">Gérant</span></div>
+      <p class="barre-haut-soustitre">Espace Gérant</p>
+    </div>
+    <label for="page-connexion" class="bouton-icone">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </label>
+  </div>
+
+  <div class="app-contenu">
+    <input class="controle-modale" type="checkbox" id="modal-confirmation-paiement">
+
+    <div class="carte">
+      <h2 style="font-weight:700; color:var(--gray-900); margin:0 0 16px;">Enregistrer un paiement</h2>
+
+      <label class="champ">
+        <span class="champ-label">Sélectionner l'apprenant</span>
+        <span class="champ-boite">
+          <select>
+            <option>Saly Faye</option><option>Mamy Cisse</option><option>Marc Dip</option><option>Ndiasse Mbaye</option>
+            <option>Seynab Mbaye</option><option>Papa Diouf</option><option>Awa Ndoye</option><option>Ibrahima Sarr</option>
+          </select>
+        </span>
+      </label>
+
+      <span class="champ-label">Type de paiement</span>
+      <div class="liste-espacee" style="margin-bottom:16px;">
+        <span class="bouton-type actif">Hebdomadaire</span>
+        <span class="bouton-type">Anniversaire Ndiasse Mbaye</span>
+        <span class="bouton-type">Cas social - famille Diouf</span>
+      </div>
+
+      <label class="champ">
+        <span class="champ-label">Montant</span>
+        <span class="champ-boite">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+          <input type="number" value="2500">
+        </span>
+      </label>
+
+      <label for="modal-confirmation-paiement" class="bouton-principal">Valider le paiement</label>
+    </div>
+
+    <div class="carte">
+      <h3 class="titre-carte" style="margin-bottom:10px;">Historique récent</h3>
+      <div class="liste-espacee">
+        <div class="ligne-flex">
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--emerald-600);"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+          <div class="flex-1"><p class="txt-nom">Saly Faye <span style="color:var(--gray-400); font-weight:400;">· Hebdomadaire</span></p><p class="txt-detail-petit">5 semaine(s) ventilée(s) automatiquement · 10/07/2026</p></div>
+          <p class="txt-montant">2 500 FCFA</p>
+        </div>
+        <div class="ligne-flex">
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--emerald-600);"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+          <div class="flex-1"><p class="txt-nom">Seynab Mbaye <span style="color:var(--gray-400); font-weight:400;">· Hebdomadaire</span></p><p class="txt-detail-petit">2 semaine(s) ventilée(s) automatiquement · 09/07/2026</p></div>
+          <p class="txt-montant">1 000 FCFA</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="superposition-modale">
+      <div class="fenetre-modale">
+        <div class="modale-entete"><h3>Paiement enregistré</h3><label for="modal-confirmation-paiement" class="modale-fermer"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></label></div>
+        <div class="modale-corps">
+          <div class="confirmation-centre">
+            <div class="confirmation-icone"><svg class="icon-lg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <p class="txt-petit" style="margin-bottom:16px;">5 semaine(s) ont été payées pour Saly Faye.</p>
+            <label for="modal-confirmation-paiement" class="bouton-principal">Fermer</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-bas">
+    <label for="page-gerant-dashboard" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 9 12 2 21 9"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Accueil</span></label>
+    <label for="page-gerant-apprenants" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Apprenants</span></label>
+    <label for="page-gerant-paiements" class="menu-bas-item actif"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="16" cy="13" r="1"/></svg><span>Paiements</span></label>
+    <label for="page-gerant-campagnes" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><polyline points="9 12 11 14 15 10"/></svg><span>Campagnes</span></label>
+    <label for="page-gerant-relances" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Relances</span></label>
+  </div>
+</div>
+
+<!-- ============ ECRAN : CAMPAGNES ============ -->
+<div class="ecran ecran-gerant-campagnes app">
+  <div class="barre-haut">
+    <div>
+      <div class="barre-haut-titre"><h1>Campagnes</h1><span class="etiquette etiquette-bleu">Gérant</span></div>
+      <p class="barre-haut-soustitre">Espace Gérant</p>
+    </div>
+    <label for="page-connexion" class="bouton-icone">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </label>
+  </div>
+
+  <div class="app-contenu">
+    <div class="carte">
+      <h2 style="font-weight:700; color:var(--gray-900); margin:0 0 16px;">Créer une campagne</h2>
+      <label class="champ"><span class="champ-label">Nom de la campagne</span><span class="champ-boite"><input type="text" placeholder="Ex : Anniversaire Fatou"></span></label>
+      <label class="champ"><span class="champ-label">Date évènement</span><span class="champ-boite"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><input type="date"></span></label>
+      <label class="champ"><span class="champ-label">Montant par personne</span><span class="champ-boite"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg><input type="number" placeholder="1000"></span></label>
+      <label for="page-gerant-campagnes" class="bouton-principal">Lancer la campagne</label>
+    </div>
+
+    <h3 class="titre-carte" style="padding:0 4px;">Campagnes en cours</h3>
+    <div class="liste-espacee">
+      <div class="carte"><p class="txt-nom">Anniversaire Ndiasse Mbaye</p><p class="txt-detail">1 000 FCFA / apprenant · 0/8 payé</p></div>
+      <div class="carte"><p class="txt-nom">Cas social - famille Diouf</p><p class="txt-detail">1 500 FCFA / apprenant · 0/8 payé</p></div>
+    </div>
+  </div>
+
+  <div class="menu-bas">
+    <label for="page-gerant-dashboard" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 9 12 2 21 9"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Accueil</span></label>
+    <label for="page-gerant-apprenants" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Apprenants</span></label>
+    <label for="page-gerant-paiements" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="16" cy="13" r="1"/></svg><span>Paiements</span></label>
+    <label for="page-gerant-campagnes" class="menu-bas-item actif"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><polyline points="9 12 11 14 15 10"/></svg><span>Campagnes</span></label>
+    <label for="page-gerant-relances" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Relances</span></label>
+  </div>
+</div>
+
+<!-- ============ ECRAN : RELANCES ============ -->
+<div class="ecran ecran-gerant-relances app">
+  <div class="barre-haut">
+    <div>
+      <div class="barre-haut-titre"><h1>Relances</h1><span class="etiquette etiquette-bleu">Gérant</span></div>
+      <p class="barre-haut-soustitre">Espace Gérant</p>
+    </div>
+    <label for="page-connexion" class="bouton-icone">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </label>
+  </div>
+
+  <div class="app-contenu">
+    <div class="carte">
+      <div class="entete-carte"><h2 style="font-weight:700; color:var(--gray-900); margin:0; font-size:15px;">Apprenants en retard</h2><span class="etiquette etiquette-orange">4 en retard</span></div>
+      <div class="liste-espacee">
+        <div class="alerte-retard">
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--amber-500);"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div class="flex-1"><p class="txt-nom">Marc Dip</p><p class="txt-detail-petit">6 semaine(s) de retard</p></div>
+          <span class="bouton-relancer"><svg class="icon" style="width:12px;height:12px;" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Relancer</span>
+        </div>
+        <div class="alerte-retard">
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--amber-500);"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div class="flex-1"><p class="txt-nom">Seynab Mbaye</p><p class="txt-detail-petit">2 semaine(s) de retard</p></div>
+          <span class="bouton-relancer"><svg class="icon" style="width:12px;height:12px;" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Relancer</span>
+        </div>
+        <div class="alerte-retard">
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--amber-500);"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div class="flex-1"><p class="txt-nom">Awa Ndoye</p><p class="txt-detail-petit">5 semaine(s) de retard</p></div>
+          <span class="bouton-relancer"><svg class="icon" style="width:12px;height:12px;" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Relancer</span>
+        </div>
+        <div class="alerte-retard">
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--amber-500);"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div class="flex-1"><p class="txt-nom">Ibrahima Sarr</p><p class="txt-detail-petit">8 semaine(s) de retard</p></div>
+          <span class="bouton-relancer"><svg class="icon" style="width:12px;height:12px;" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Relancer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h3 class="titre-carte" style="margin-bottom:10px;">Relances envoyées</h3>
+      <p class="txt-petit centre-texte" style="padding:16px 0;">Aucune relance envoyée.</p>
+    </div>
+  </div>
+
+  <div class="menu-bas">
+    <label for="page-gerant-dashboard" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 9 12 2 21 9"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Accueil</span></label>
+    <label for="page-gerant-apprenants" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Apprenants</span></label>
+    <label for="page-gerant-paiements" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="16" cy="13" r="1"/></svg><span>Paiements</span></label>
+    <label for="page-gerant-campagnes" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><polyline points="9 12 11 14 15 10"/></svg><span>Campagnes</span></label>
+    <label for="page-gerant-relances" class="menu-bas-item actif"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Relances</span></label>
+  </div>
+</div>
+
+<!-- ============ ECRAN : ESPACE APPRENANT — ACCUEIL ============ -->
+<div class="ecran ecran-apprenant-accueil app">
+  <div class="barre-haut">
+    <div>
+      <div class="barre-haut-titre"><h1>Mon espace</h1><span class="etiquette etiquette-vert">Apprenant</span></div>
+      <p class="barre-haut-soustitre">Espace Apprenant</p>
+    </div>
+    <label for="page-connexion" class="bouton-icone">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </label>
+  </div>
+
+  <div class="app-contenu">
+    <div class="carte">
+      <p class="txt-petit" style="margin:0 0 4px;">Ma progression</p>
+      <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:12px;">
+        <p style="font-weight:800; font-size:30px; color:var(--gray-900); margin:0;">70%</p>
+        <span class="etiquette etiquette-vert">À jour</span>
+      </div>
+      <div class="barre-progression"><div class="barre-progression-remplie" style="width:70%;"></div></div>
+      <p class="txt-petit" style="margin-top:8px;">14 / 20 semaines cotisées</p>
+    </div>
+
+    <div class="carte"><p class="stat-label">Total versé</p><p class="stat-valeur">7 000 FCFA</p></div>
+
+    <div class="carte">
+      <h3 class="titre-carte" style="margin-bottom:10px;">Mes semaines de cotisation</h3>
+      <div class="grille-semaines">
+        <div class="case-semaine paye">1</div><div class="case-semaine paye">2</div><div class="case-semaine paye">3</div><div class="case-semaine paye">4</div>
+        <div class="case-semaine paye">5</div><div class="case-semaine paye">6</div><div class="case-semaine paye">7</div><div class="case-semaine paye">8</div>
+        <div class="case-semaine paye">9</div><div class="case-semaine paye">10</div><div class="case-semaine paye">11</div><div class="case-semaine paye">12</div>
+        <div class="case-semaine paye">13</div><div class="case-semaine paye">14</div><div class="case-semaine">15</div><div class="case-semaine">16</div>
+        <div class="case-semaine">17</div><div class="case-semaine">18</div><div class="case-semaine">19</div><div class="case-semaine">20</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-bas">
+    <label for="page-apprenant-accueil" class="menu-bas-item actif"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 9 12 2 21 9"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Accueil</span></label>
+    <label for="page-apprenant-historique" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="16" cy="13" r="1"/></svg><span>Historique</span></label>
+    <label for="page-apprenant-profil" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil</span></label>
+  </div>
+</div>
+
+<!-- ============ ECRAN : ESPACE APPRENANT — HISTORIQUE ============ -->
+<div class="ecran ecran-apprenant-historique app">
+  <div class="barre-haut">
+    <div>
+      <div class="barre-haut-titre"><h1>Mon espace</h1><span class="etiquette etiquette-vert">Apprenant</span></div>
+      <p class="barre-haut-soustitre">Espace Apprenant</p>
+    </div>
+    <label for="page-connexion" class="bouton-icone">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </label>
+  </div>
+
+  <div class="app-contenu">
+    <h2 style="font-weight:700; color:var(--gray-900); margin:0; padding:0 4px;">Historique de paiements</h2>
+    <div class="carte">
+      <div class="ligne-flex">
+        <svg class="icon" viewBox="0 0 24 24" style="color:var(--emerald-600);"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+        <div class="flex-1"><p class="txt-nom">Hebdomadaire</p><p class="txt-detail-petit">5 semaine(s) ventilée(s) automatiquement · 10/07/2026</p></div>
+        <p class="txt-montant">2 500 FCFA</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-bas">
+    <label for="page-apprenant-accueil" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 9 12 2 21 9"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Accueil</span></label>
+    <label for="page-apprenant-historique" class="menu-bas-item actif"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="16" cy="13" r="1"/></svg><span>Historique</span></label>
+    <label for="page-apprenant-profil" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil</span></label>
+  </div>
+</div>
+
+<!-- ============ ECRAN : ESPACE APPRENANT — PROFIL ============ -->
+<div class="ecran ecran-apprenant-profil app">
+  <div class="barre-haut">
+    <div>
+      <div class="barre-haut-titre"><h1>Mon espace</h1><span class="etiquette etiquette-vert">Apprenant</span></div>
+      <p class="barre-haut-soustitre">Espace Apprenant</p>
+    </div>
+    <label for="page-connexion" class="bouton-icone">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </label>
+  </div>
+
+  <div class="app-contenu">
+    <div class="carte">
+      <h3 class="titre-carte" style="margin-bottom:10px;">Mon profil</h3>
+      <label class="champ"><span class="champ-label">Nom complet</span><span class="champ-boite"><svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input type="text" value="Saly Faye"></span></label>
+      <label class="champ"><span class="champ-label">Téléphone</span><span class="champ-boite"><svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.11 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><input type="tel" value="775000000"></span></label>
+      <label for="page-apprenant-profil" class="bouton-principal">Enregistrer les modifications</label>
+    </div>
+    <label for="page-connexion" class="bouton-secondaire" style="border-color:var(--red-100); color:var(--red-500);">Se déconnecter</label>
+  </div>
+
+  <div class="menu-bas">
+    <label for="page-apprenant-accueil" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 9 12 2 21 9"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Accueil</span></label>
+    <label for="page-apprenant-historique" class="menu-bas-item"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="16" cy="13" r="1"/></svg><span>Historique</span></label>
+    <label for="page-apprenant-profil" class="menu-bas-item actif"><svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil</span></label>
+  </div>
+</div>
+
+<!-- ============ ECRAN : COACH (lecture seule) ============ -->
+<div class="ecran ecran-coach app">
+  <div class="barre-haut">
+    <div>
+      <div class="barre-haut-titre"><h1>Supervision</h1><span class="etiquette etiquette-gris">Coach</span></div>
+      <p class="barre-haut-soustitre">Espace Coach</p>
+    </div>
+    <label for="page-connexion" class="bouton-icone">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </label>
+  </div>
+
+  <div class="app-contenu">
+    <div class="banniere-info">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Mode lecture seule
+    </div>
+
+    <div class="grille-2">
+      <div class="carte"><p class="stat-label">Recettes totales</p><p class="stat-valeur">45 000 FCFA</p></div>
+      <div class="carte"><p class="stat-label">Retards</p><p class="stat-valeur">4</p></div>
+    </div>
+
+    <div class="carte">
+      <h3 class="titre-carte" style="margin-bottom:10px;">Historique des paiements (audit)</h3>
+      <div class="liste-espacee">
+        <div class="ligne-flex">
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--gray-400);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <div class="flex-1"><p class="txt-nom">Saly Faye <span style="color:var(--gray-400); font-weight:400;">· Hebdomadaire</span></p><p class="txt-detail-petit">10/07/2026</p></div>
+          <p class="txt-montant">2 500 FCFA</p>
+        </div>
+        <div class="ligne-flex">
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--gray-400);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <div class="flex-1"><p class="txt-nom">Seynab Mbaye <span style="color:var(--gray-400); font-weight:400;">· Hebdomadaire</span></p><p class="txt-detail-petit">09/07/2026</p></div>
+          <p class="txt-montant">1 000 FCFA</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
